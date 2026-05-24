@@ -16,28 +16,130 @@
     padding: 18px 24px;
     display: flex; justify-content: space-between; align-items: center;
     border-bottom: 1px solid rgba(255,255,255,0.08);
+    z-index: 2;
   }
   header h1 { font-size: 18px; font-weight: 600; letter-spacing: 0.5px; }
   header .stats { font-size: 13px; color: #94a3b8; display: flex; gap: 18px; }
   header .stats b { color: #f8fafc; font-weight: 600; }
+  header .level-tag {
+    font-size: 12px; padding: 3px 10px; border-radius: 999px;
+    background: rgba(255,255,255,0.08); color: #cbd5e1;
+    margin-left: 10px;
+  }
 
   #stage {
     flex: 1;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     cursor: pointer;
-    transition: background-color 120ms ease;
+    transition: background-color 100ms ease;
     text-align: center; padding: 24px;
+    overflow-y: auto;
   }
+  #stage.menu    { background: #0f172a; cursor: default; }
   #stage.idle    { background: #1e293b; }
   #stage.waiting { background: #b91c1c; }
+  #stage.warn    { background: #ca8a04; }
   #stage.go      { background: #15803d; }
-  #stage.result  { background: #1e293b; }
+  #stage.result  { background: #0f172a; cursor: default; }
   #stage.early   { background: #7c2d12; }
+  #stage.miss    { background: #4338ca; }
 
   #stage .title  { font-size: 44px; font-weight: 700; margin-bottom: 12px; letter-spacing: 0.5px; }
-  #stage .sub    { font-size: 18px; color: rgba(255,255,255,0.85); max-width: 520px; line-height: 1.5; }
-  #stage .big    { font-size: 96px; font-weight: 800; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+  #stage .sub    { font-size: 18px; color: rgba(255,255,255,0.85); max-width: 560px; line-height: 1.55; }
+  #stage .big    { font-size: 96px; font-weight: 800; margin-bottom: 8px; font-variant-numeric: tabular-nums; letter-spacing: -2px; }
   #stage .hint   { margin-top: 28px; font-size: 14px; color: rgba(255,255,255,0.6); }
+
+  /* Menu (level select) */
+  .menu-title { font-size: 32px; font-weight: 700; margin-bottom: 8px; }
+  .menu-sub { font-size: 15px; color: #94a3b8; margin-bottom: 32px; }
+  .levels {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px; width: 100%; max-width: 780px;
+  }
+  .level-card {
+    background: #1e293b; border: 1px solid rgba(255,255,255,0.08);
+    padding: 20px 18px; border-radius: 12px; cursor: pointer;
+    transition: transform 120ms ease, border-color 120ms ease, background 120ms ease;
+    text-align: left;
+  }
+  .level-card:hover { transform: translateY(-3px); border-color: #22c55e; background: #233044; }
+  .level-card .num { font-size: 13px; color: #64748b; font-weight: 600; letter-spacing: 1px; }
+  .level-card .name { font-size: 22px; font-weight: 700; margin: 4px 0 10px; }
+  .level-card .name .en { font-size: 13px; color: #94a3b8; font-weight: 400; margin-left: 6px; }
+  .level-card .desc { font-size: 13px; color: #cbd5e1; line-height: 1.6; min-height: 60px; }
+  .level-card .meta { font-size: 12px; color: #64748b; margin-top: 12px; }
+  .level-card.lvl-1 { border-left: 3px solid #22c55e; }
+  .level-card.lvl-2 { border-left: 3px solid #eab308; }
+  .level-card.lvl-3 { border-left: 3px solid #f43f5e; }
+
+  /* Result card */
+  .result-card {
+    max-width: 600px; width: 100%;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 8px;
+  }
+  .rating-badge {
+    display: inline-block; padding: 6px 16px; border-radius: 999px;
+    font-size: 15px; font-weight: 600; margin: 4px 0 24px;
+  }
+  .rating-world  { background: #fde047; color: #78350f; }
+  .rating-fast   { background: #86efac; color: #14532d; }
+  .rating-good   { background: #93c5fd; color: #1e3a8a; }
+  .rating-normal { background: #cbd5e1; color: #1e293b; }
+  .rating-slow   { background: #fda4af; color: #881337; }
+
+  .compare-table {
+    width: 100%; margin: 8px 0 20px;
+    border-radius: 10px; overflow: hidden;
+    background: rgba(255,255,255,0.04);
+    font-size: 14px;
+  }
+  .compare-table .row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .compare-table .row:last-child { border-bottom: none; }
+  .compare-table .row.highlight {
+    background: rgba(34,197,94,0.18); font-weight: 600;
+    box-shadow: inset 3px 0 0 #22c55e;
+  }
+  .compare-table .band { color: #cbd5e1; }
+  .compare-table .row.highlight .band { color: #f8fafc; }
+  .compare-table .range { color: #94a3b8; font-variant-numeric: tabular-nums; }
+  .compare-table .row.highlight .range { color: #86efac; }
+
+  .comment {
+    font-size: 15px; line-height: 1.65; color: #e2e8f0;
+    background: rgba(255,255,255,0.04);
+    padding: 14px 18px; border-radius: 10px;
+    margin-bottom: 20px; text-align: left;
+    border-left: 3px solid #22c55e;
+  }
+
+  .rounds {
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+    font-variant-numeric: tabular-nums; margin-bottom: 24px;
+  }
+  .rounds span {
+    font-size: 13px; padding: 4px 10px;
+    background: rgba(255,255,255,0.08); border-radius: 999px;
+  }
+  .rounds .best { background: rgba(34,197,94,0.25); color: #bbf7d0; }
+  .rounds .worst { background: rgba(244,63,94,0.2); color: #fecdd3; }
+
+  .action-row { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .action-row button {
+    font: inherit; font-size: 14px; font-weight: 600;
+    padding: 10px 18px; border-radius: 8px; cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform 100ms ease, background 100ms ease;
+  }
+  .action-row button:hover { transform: translateY(-1px); }
+  .btn-primary { background: #22c55e; color: #052e16; }
+  .btn-primary:hover { background: #4ade80; }
+  .btn-secondary { background: transparent; color: #e2e8f0; border-color: rgba(255,255,255,0.2); }
+  .btn-secondary:hover { background: rgba(255,255,255,0.05); }
 
   footer {
     padding: 14px 24px;
@@ -52,178 +154,370 @@
     font: inherit; cursor: pointer;
   }
   footer button:hover { color: #f8fafc; border-color: rgba(255,255,255,0.35); }
-
-  .rounds {
-    margin-top: 22px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
-    font-variant-numeric: tabular-nums;
-  }
-  .rounds span {
-    font-size: 13px; padding: 4px 10px;
-    background: rgba(255,255,255,0.08); border-radius: 999px;
-  }
 </style>
 </head>
 <body>
   <header>
-    <h1>反应速度训练</h1>
+    <h1>
+      反应速度训练
+      <span class="level-tag" id="levelTag" style="display:none"></span>
+    </h1>
     <div class="stats">
-      <span>本轮 <b id="roundNum">0</b>/5</span>
+      <span>本轮 <b id="roundNum">0</b>/<b id="roundTotal">5</b></span>
       <span>历史最佳 <b id="best">—</b></span>
     </div>
   </header>
 
-  <div id="stage" class="idle">
-    <div class="title">点击开始</div>
-    <div class="sub">屏幕变 <b style="color:#fca5a5">红色</b> 时不要点。<br/>变成 <b style="color:#86efac">绿色</b> 的瞬间，立刻点击。</div>
-    <div class="hint">连续 5 轮，最后给出平均反应时间</div>
-  </div>
+  <div id="stage" class="menu"></div>
 
   <footer>
-    <span id="status">准备好了就点中间开始</span>
+    <span id="status">选一个关卡开始</span>
     <button id="resetBtn">重置历史最佳</button>
   </footer>
 
 <script>
 (() => {
-  const stage   = document.getElementById('stage');
-  const title   = stage.querySelector('.title');
-  const sub     = stage.querySelector('.sub');
-  const status  = document.getElementById('status');
+  const LEVELS = [
+    {
+      id: 1, name: '入门', en: 'Classic',
+      desc: '经典模式：屏幕变绿的瞬间点击。',
+      rounds: 5,
+      minWait: 1000, maxWait: 3500,
+      reactionWindow: 2000,
+      mixedSignal: false,
+    },
+    {
+      id: 2, name: '进阶', en: 'Quick',
+      desc: '等待间隔更短，反应窗口缩到 800ms，超时算失败。',
+      rounds: 5,
+      minWait: 500, maxWait: 2000,
+      reactionWindow: 800,
+      mixedSignal: false,
+    },
+    {
+      id: 3, name: '大师', en: 'Mixed Signal',
+      desc: '等待期会随机闪现红色、黄色干扰，只能在 绿色 出现时点击！',
+      rounds: 5,
+      minWait: 1200, maxWait: 3500,
+      reactionWindow: 800,
+      mixedSignal: true,
+    },
+  ];
+
+  const CRITERIA = [
+    { band: '世界级 🏆',   max: 220,      cls: 'world',  cmt: '你的反应速度处于世界级水平，电竞选手、F1 车手等顶尖运动员才稳定在这个区间。' },
+    { band: '非常快 ⚡',    max: 270,      cls: 'fast',   cmt: '非常快！优于普通人群 90% 以上。神经系统的信号传导和肌肉反应都非常协调。' },
+    { band: '良好 ✨',      max: 320,      cls: 'good',   cmt: '明显快于平均水平。保持专注、放松手腕，再压 30-50ms 完全有空间。' },
+    { band: '一般',         max: 400,      cls: 'normal', cmt: '处于正常成年人区间（一般人 250–350ms）。可以试试在变红前深呼吸进入"伺机"状态。' },
+    { band: '可以多练练',   max: Infinity, cls: 'slow',   cmt: '可能是疲劳、走神或刚开始练习。多打几组通常能进步 50ms 以上，先排除外部干扰。' },
+  ];
+
+  const STORAGE_KEY = 'reactionTrainer.best.v2';
+
+  const stage     = document.getElementById('stage');
+  const status    = document.getElementById('status');
   const roundNumEl = document.getElementById('roundNum');
-  const bestEl  = document.getElementById('best');
-  const resetBtn = document.getElementById('resetBtn');
+  const roundTotalEl = document.getElementById('roundTotal');
+  const bestEl    = document.getElementById('best');
+  const levelTag  = document.getElementById('levelTag');
+  const resetBtn  = document.getElementById('resetBtn');
 
-  const TOTAL_ROUNDS = 5;
-  const STORAGE_KEY = 'reactionTrainer.best';
-
-  let state = 'idle';   // idle | waiting | go | result | early | done
+  let state = 'menu';
+  let level = null;
   let roundIdx = 0;
   let times = [];
   let waitTimer = null;
+  let missTimer = null;
+  let cycleTimer = null;
   let goStartedAt = 0;
 
-  function renderBest() {
-    const best = Number(localStorage.getItem(STORAGE_KEY)) || 0;
-    bestEl.textContent = best ? best + ' ms' : '—';
+  function loadBest() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+    catch { return {}; }
+  }
+  function saveBest(data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+  function getBestForLevel(lvlId) { return loadBest()[lvlId] || null; }
+
+  function renderBestDisplay() {
+    if (!level) {
+      const all = loadBest();
+      const ids = Object.keys(all);
+      if (!ids.length) { bestEl.textContent = '—'; return; }
+      const min = Math.min(...ids.map(k => all[k]));
+      bestEl.textContent = min + ' ms';
+    } else {
+      const b = getBestForLevel(level.id);
+      bestEl.textContent = b ? b + ' ms' : '—';
+    }
   }
 
-  function setStage(cls, html) {
-    stage.className = cls;
-    stage.innerHTML = html;
+  function clearTimers() {
+    clearTimeout(waitTimer); waitTimer = null;
+    clearTimeout(missTimer); missTimer = null;
+    clearInterval(cycleTimer); cycleTimer = null;
+  }
+
+  function showMenu() {
+    clearTimers();
+    state = 'menu'; level = null;
+    roundIdx = 0; times = [];
+    roundNumEl.textContent = '0'; roundTotalEl.textContent = '5';
+    levelTag.style.display = 'none';
+    renderBestDisplay();
+    status.textContent = '选一个关卡开始';
+
+    stage.className = 'menu';
+    stage.innerHTML = `
+      <div class="menu-title">选择关卡</div>
+      <div class="menu-sub">屏幕变 <b style="color:#86efac">绿色</b> 瞬间点击 · 共 5 轮 · 取平均</div>
+      <div class="levels">
+        ${LEVELS.map(l => {
+          const b = getBestForLevel(l.id);
+          return `
+            <div class="level-card lvl-${l.id}" data-lvl="${l.id}">
+              <div class="num">LEVEL ${l.id}</div>
+              <div class="name">${l.name} <span class="en">${l.en}</span></div>
+              <div class="desc">${l.desc}</div>
+              <div class="meta">${l.rounds} 轮 · 窗口 ${l.reactionWindow}ms${b ? ' · 最佳 ' + b + 'ms' : ''}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+    stage.querySelectorAll('.level-card').forEach(card => {
+      card.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = Number(card.dataset.lvl);
+        startLevel(LEVELS.find(l => l.id === id));
+      });
+    });
+  }
+
+  function startLevel(lvl) {
+    level = lvl;
+    roundIdx = 0;
+    times = [];
+    roundTotalEl.textContent = lvl.rounds;
+    levelTag.style.display = 'inline-block';
+    levelTag.textContent = `LEVEL ${lvl.id} · ${lvl.name}`;
+    renderBestDisplay();
+    showIdle();
+  }
+
+  function showIdle() {
+    state = 'idle';
+    clearTimers();
+    stage.className = 'idle';
+    stage.innerHTML = `
+      <div class="title">点击开始</div>
+      <div class="sub">屏幕变 <b style="color:#fca5a5">红色</b> 时不要点。<br/>变成 <b style="color:#86efac">绿色</b> 的瞬间，立刻点击。${
+        level.mixedSignal ? '<br/><b style="color:#fde047">⚠️ 大师模式：黄色也会出现，但不是信号——只点绿色！</b>' : ''
+      }</div>
+      <div class="hint">${level.rounds} 轮 · 反应窗口 ${level.reactionWindow}ms</div>
+    `;
+    status.textContent = `Level ${level.id} · 准备好了就点中间开始`;
   }
 
   function startRound() {
     state = 'waiting';
     roundIdx += 1;
     roundNumEl.textContent = roundIdx;
-    setStage('waiting', `
-      <div class="title">等待绿色...</div>
-      <div class="sub">屏幕变绿之前 <b>不要点</b>，提早点击算失败</div>
-    `);
-    status.textContent = `第 ${roundIdx} 轮 / ${TOTAL_ROUNDS}`;
-    const delay = 1000 + Math.random() * 2500;  // 1.0s ~ 3.5s
+    clearTimers();
+
+    const delay = level.minWait + Math.random() * (level.maxWait - level.minWait);
+
+    if (level.mixedSignal) {
+      const showColor = () => {
+        const isYellow = Math.random() < 0.5;
+        stage.className = isYellow ? 'warn' : 'waiting';
+        stage.innerHTML = `
+          <div class="title">等待绿色...</div>
+          <div class="sub">忽略红色和黄色，<b>只点绿色</b></div>
+        `;
+      };
+      showColor();
+      cycleTimer = setInterval(showColor, 350 + Math.random() * 350);
+    } else {
+      stage.className = 'waiting';
+      stage.innerHTML = `
+        <div class="title">等待绿色...</div>
+        <div class="sub">变绿前不要点，提早点击算失败</div>
+      `;
+    }
+    status.textContent = `第 ${roundIdx} 轮 / ${level.rounds}`;
+
     waitTimer = setTimeout(() => {
+      clearInterval(cycleTimer); cycleTimer = null;
       state = 'go';
       goStartedAt = performance.now();
-      setStage('go', `
-        <div class="title">点！</div>
-      `);
+      stage.className = 'go';
+      stage.innerHTML = `<div class="title">点！</div>`;
+      missTimer = setTimeout(() => {
+        if (state === 'go') missClick();
+      }, level.reactionWindow);
     }, delay);
   }
 
   function recordTime(ms) {
     times.push(ms);
     state = 'result';
-    const best = Number(localStorage.getItem(STORAGE_KEY)) || 0;
-    if (!best || ms < best) {
-      localStorage.setItem(STORAGE_KEY, String(ms));
-      renderBest();
-    }
-    if (roundIdx >= TOTAL_ROUNDS) {
+    clearTimers();
+
+    const bests = loadBest();
+    const prev = bests[level.id] || Infinity;
+    if (ms < prev) { bests[level.id] = ms; saveBest(bests); renderBestDisplay(); }
+
+    if (roundIdx >= level.rounds) {
       finish();
     } else {
-      setStage('result', `
+      stage.className = 'result';
+      stage.innerHTML = `
         <div class="big">${ms} ms</div>
         <div class="sub">第 ${roundIdx} 轮反应时间</div>
         <div class="hint">点击继续下一轮</div>
-      `);
-      status.textContent = `已完成 ${roundIdx} / ${TOTAL_ROUNDS}`;
+      `;
+      status.textContent = `已完成 ${roundIdx} / ${level.rounds}`;
     }
   }
 
   function earlyClick() {
-    clearTimeout(waitTimer);
+    clearTimers();
     state = 'early';
-    roundIdx -= 1;  // does not count
+    roundIdx -= 1;
     roundNumEl.textContent = Math.max(roundIdx, 0);
-    setStage('early', `
+    stage.className = 'early';
+    stage.innerHTML = `
       <div class="title">提前了！</div>
-      <div class="sub">在变绿之前点了——本轮不计数。<br/>点击重新开始这一轮。</div>
-    `);
-    status.textContent = `失败：太早。本轮重来。`;
+      <div class="sub">在变绿之前点击——本轮不计数。<br/>点击重新开始这一轮。</div>
+    `;
+    status.textContent = '失败：太早。本轮重来。';
+  }
+
+  function missClick() {
+    clearTimers();
+    state = 'miss';
+    roundIdx -= 1;
+    roundNumEl.textContent = Math.max(roundIdx, 0);
+    stage.className = 'miss';
+    stage.innerHTML = `
+      <div class="title">超时！</div>
+      <div class="sub">${level.reactionWindow}ms 内没点中——本轮不计数。<br/>点击重新开始这一轮。</div>
+    `;
+    status.textContent = `失败：超过 ${level.reactionWindow}ms。本轮重来。`;
+  }
+
+  function rateOf(ms) {
+    for (const c of CRITERIA) if (ms < c.max) return c;
+    return CRITERIA[CRITERIA.length - 1];
   }
 
   function finish() {
     state = 'done';
+    clearTimers();
     const avg = Math.round(times.reduce((a, b) => a + b, 0) / times.length);
     const best = Math.min(...times);
     const worst = Math.max(...times);
-    const chips = times.map((t, i) => `<span>R${i+1}: ${t}ms</span>`).join('');
-    let rating = '';
-    if (avg < 220) rating = '世界级 🏆';
-    else if (avg < 270) rating = '非常快 ⚡';
-    else if (avg < 320) rating = '良好 ✨';
-    else if (avg < 400) rating = '一般';
-    else rating = '可以多练练';
+    const rating = rateOf(avg);
 
-    setStage('result', `
-      <div class="big">${avg} ms</div>
-      <div class="sub">5 轮平均反应时间 · <b>${rating}</b></div>
-      <div class="rounds">${chips}</div>
-      <div class="hint">本轮最佳 ${best}ms · 最差 ${worst}ms · 点击再来一组</div>
-    `);
-    status.textContent = `完成。点击中央重新开始。`;
-  }
+    const chips = times.map((t, i) => {
+      let cls = '';
+      if (t === best) cls = 'best';
+      else if (t === worst && times.length > 1) cls = 'worst';
+      return `<span class="${cls}">R${i+1}: ${t}ms</span>`;
+    }).join('');
 
-  function reset() {
-    roundIdx = 0;
-    times = [];
-    roundNumEl.textContent = 0;
-    state = 'idle';
-    setStage('idle', `
-      <div class="title">点击开始</div>
-      <div class="sub">屏幕变 <b style="color:#fca5a5">红色</b> 时不要点。<br/>变成 <b style="color:#86efac">绿色</b> 的瞬间，立刻点击。</div>
-      <div class="hint">连续 5 轮，最后给出平均反应时间</div>
-    `);
-    status.textContent = '准备好了就点中间开始';
+    const tableRows = CRITERIA.map((c, i) => {
+      const low = i === 0 ? 0 : CRITERIA[i-1].max;
+      const range = c.max === Infinity ? `≥ ${low} ms` : `${low === 0 ? '<' : low + '–'} ${c.max} ms`.replace('< ', '< ');
+      const rangeLabel = c.max === Infinity ? `≥ ${low} ms` : (low === 0 ? `< ${c.max} ms` : `${low} – ${c.max} ms`);
+      const hl = c.cls === rating.cls ? 'highlight' : '';
+      return `<div class="row ${hl}"><span class="band">${c.band}</span><span class="range">${rangeLabel}</span></div>`;
+    }).join('');
+
+    const levelNote = level.id === 1
+      ? '挑战进阶模式：等待间隔更短、反应窗口缩到 800ms。'
+      : level.id === 2
+        ? '挑战大师模式：黄色干扰下保持冷静！'
+        : '已完成最高难度——你已经能在干扰下精确识别信号了。';
+
+    const nextBtn = level.id < LEVELS.length
+      ? `<button class="btn-primary" data-act="next">下一关 →</button>`
+      : '';
+
+    const bestForLevel = getBestForLevel(level.id);
+
+    stage.className = 'result';
+    stage.innerHTML = `
+      <div class="result-card">
+        <div style="font-size:13px; color:#94a3b8; letter-spacing:1px; margin-bottom:4px;">
+          LEVEL ${level.id} · ${level.name} · 完成
+        </div>
+        <div class="big">${avg} ms</div>
+        <div class="rating-badge rating-${rating.cls}">${rating.band}</div>
+
+        <div class="compare-table">${tableRows}</div>
+
+        <div class="comment">
+          <b>点评：</b>${rating.cmt}<br/>
+          <span style="color:#94a3b8;">${levelNote}</span>
+        </div>
+
+        <div class="rounds">${chips}</div>
+        <div style="font-size:13px; color:#94a3b8; margin-bottom:18px;">
+          本组最佳 ${best}ms · 最差 ${worst}ms${bestForLevel ? ` · 本关历史最佳 ${bestForLevel}ms` : ''}
+        </div>
+
+        <div class="action-row">
+          <button class="btn-secondary" data-act="again">再来一组</button>
+          ${nextBtn}
+          <button class="btn-secondary" data-act="menu">返回菜单</button>
+        </div>
+      </div>
+    `;
+    status.textContent = `Level ${level.id} 完成 · 平均 ${avg}ms · ${rating.band}`;
+
+    stage.querySelectorAll('button[data-act]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const act = btn.dataset.act;
+        if (act === 'again') { roundIdx = 0; times = []; showIdle(); }
+        else if (act === 'next') {
+          const next = LEVELS.find(l => l.id === level.id + 1);
+          if (next) startLevel(next);
+        }
+        else if (act === 'menu') { showMenu(); }
+      });
+    });
   }
 
   stage.addEventListener('click', () => {
     switch (state) {
+      case 'menu':    return;
       case 'idle':    roundIdx = 0; times = []; startRound(); break;
       case 'waiting': earlyClick(); break;
       case 'go':      recordTime(Math.round(performance.now() - goStartedAt)); break;
-      case 'result':  startRound(); break;
+      case 'result':  if (roundIdx < level.rounds) startRound(); break;
       case 'early':   startRound(); break;
-      case 'done':    reset(); break;
+      case 'miss':    startRound(); break;
+      case 'done':    /* buttons handle it */ break;
     }
   });
 
-  // Spacebar as alternative input
   document.addEventListener('keydown', (e) => {
-    if (e.code === 'Space') {
-      e.preventDefault();
-      stage.click();
-    }
+    if (e.code === 'Space') { e.preventDefault(); stage.click(); }
+    else if (e.code === 'Escape' && state !== 'menu') { showMenu(); }
   });
 
   resetBtn.addEventListener('click', (e) => {
     e.stopPropagation();
-    localStorage.removeItem(STORAGE_KEY);
-    renderBest();
+    if (confirm('确定清空所有关卡的历史最佳？')) {
+      localStorage.removeItem(STORAGE_KEY);
+      renderBestDisplay();
+      if (state === 'menu') showMenu();
+    }
   });
 
-  renderBest();
+  showMenu();
 })();
 </script>
 </body>
