@@ -1,6 +1,12 @@
 # 反应速度训练 · Reaction Trainer
 
+### 🎮 [点这里立刻试玩 →](https://mxy1129-oss.github.io/reaction-trainer/)
+
 一个用来锻炼反应速度的浏览器小游戏。零依赖，单文件 HTML，打开即玩。
+
+![Play](https://img.shields.io/badge/Play-online-22c55e?style=for-the-badge&logo=github)
+&nbsp;
+![License](https://img.shields.io/badge/license-MIT-blue?style=for-the-badge)
 
 ## 玩法
 
