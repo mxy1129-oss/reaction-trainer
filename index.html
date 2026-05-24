@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>反应速度训练 · Reaction Trainer</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Helvetica Neue", Arial, sans-serif; }
+  body {
+    display: flex; flex-direction: column;
+    background: #0f172a; color: #f8fafc;
+    overflow: hidden; user-select: none;
+  }
+  header {
+    padding: 18px 24px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  header h1 { font-size: 18px; font-weight: 600; letter-spacing: 0.5px; }
+  header .stats { font-size: 13px; color: #94a3b8; display: flex; gap: 18px; }
+  header .stats b { color: #f8fafc; font-weight: 600; }
+
+  #stage {
+    flex: 1;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: background-color 120ms ease;
+    text-align: center; padding: 24px;
+  }
+  #stage.idle    { background: #1e293b; }
+  #stage.waiting { background: #b91c1c; }
+  #stage.go      { background: #15803d; }
+  #stage.result  { background: #1e293b; }
+  #stage.early   { background: #7c2d12; }
+
+  #stage .title  { font-size: 44px; font-weight: 700; margin-bottom: 12px; letter-spacing: 0.5px; }
+  #stage .sub    { font-size: 18px; color: rgba(255,255,255,0.85); max-width: 520px; line-height: 1.5; }
+  #stage .big    { font-size: 96px; font-weight: 800; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+  #stage .hint   { margin-top: 28px; font-size: 14px; color: rgba(255,255,255,0.6); }
+
+  footer {
+    padding: 14px 24px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    font-size: 13px; color: #94a3b8;
+  }
+  footer button {
+    background: transparent; color: #94a3b8;
+    border: 1px solid rgba(255,255,255,0.15);
+    padding: 6px 12px; border-radius: 6px;
+    font: inherit; cursor: pointer;
+  }
+  footer button:hover { color: #f8fafc; border-color: rgba(255,255,255,0.35); }
+
+  .rounds {
+    margin-top: 22px; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .rounds span {
+    font-size: 13px; padding: 4px 10px;
+    background: rgba(255,255,255,0.08); border-radius: 999px;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>反应速度训练</h1>
+    <div class="stats">
+      <span>本轮 <b id="roundNum">0</b>/5</span>
+      <span>历史最佳 <b id="best">—</b></span>
+    </div>
+  </header>
+
+  <div id="stage" class="idle">
+    <div class="title">点击开始</div>
+    <div class="sub">屏幕变 <b style="color:#fca5a5">红色</b> 时不要点。<br/>变成 <b style="color:#86efac">绿色</b> 的瞬间，立刻点击。</div>
+    <div class="hint">连续 5 轮，最后给出平均反应时间</div>
+  </div>
+
+  <footer>
+    <span id="status">准备好了就点中间开始</span>
+    <button id="resetBtn">重置历史最佳</button>
+  </footer>
+
+<script>
+(() => {
+  const stage   = document.getElementById('stage');
+  const title   = stage.querySelector('.title');
+  const sub     = stage.querySelector('.sub');
+  const status  = document.getElementById('status');
+  const roundNumEl = document.getElementById('roundNum');
+  const bestEl  = document.getElementById('best');
+  const resetBtn = document.getElementById('resetBtn');
+
+  const TOTAL_ROUNDS = 5;
+  const STORAGE_KEY = 'reactionTrainer.best';
+
+  let state = 'idle';   // idle | waiting | go | result | early | done
+  let roundIdx = 0;
+  let times = [];
+  let waitTimer = null;
+  let goStartedAt = 0;
+
+  function renderBest() {
+    const best = Number(localStorage.getItem(STORAGE_KEY)) || 0;
+    bestEl.textContent = best ? best + ' ms' : '—';
+  }
+
+  function setStage(cls, html) {
+    stage.className = cls;
+    stage.innerHTML = html;
+  }
+
+  function startRound() {
+    state = 'waiting';
+    roundIdx += 1;
+    roundNumEl.textContent = roundIdx;
+    setStage('waiting', `
+      <div class="title">等待绿色...</div>
+      <div class="sub">屏幕变绿之前 <b>不要点</b>，提早点击算失败</div>
+    `);
+    status.textContent = `第 ${roundIdx} 轮 / ${TOTAL_ROUNDS}`;
+    const delay = 1000 + Math.random() * 2500;  // 1.0s ~ 3.5s
+    waitTimer = setTimeout(() => {
+      state = 'go';
+      goStartedAt = performance.now();
+      setStage('go', `
+        <div class="title">点！</div>
+      `);
+    }, delay);
+  }
+
+  function recordTime(ms) {
+    times.push(ms);
+    state = 'result';
+    const best = Number(localStorage.getItem(STORAGE_KEY)) || 0;
+    if (!best || ms < best) {
+      localStorage.setItem(STORAGE_KEY, String(ms));
+      renderBest();
+    }
+    if (roundIdx >= TOTAL_ROUNDS) {
+      finish();
+    } else {
+      setStage('result', `
+        <div class="big">${ms} ms</div>
+        <div class="sub">第 ${roundIdx} 轮反应时间</div>
+        <div class="hint">点击继续下一轮</div>
+      `);
+      status.textContent = `已完成 ${roundIdx} / ${TOTAL_ROUNDS}`;
+    }
+  }
+
+  function earlyClick() {
+    clearTimeout(waitTimer);
+    state = 'early';
+    roundIdx -= 1;  // does not count
+    roundNumEl.textContent = Math.max(roundIdx, 0);
+    setStage('early', `
+      <div class="title">提前了！</div>
+      <div class="sub">在变绿之前点了——本轮不计数。<br/>点击重新开始这一轮。</div>
+    `);
+    status.textContent = `失败：太早。本轮重来。`;
+  }
+
+  function finish() {
+    state = 'done';
+    const avg = Math.round(times.reduce((a, b) => a + b, 0) / times.length);
+    const best = Math.min(...times);
+    const worst = Math.max(...times);
+    const chips = times.map((t, i) => `<span>R${i+1}: ${t}ms</span>`).join('');
+    let rating = '';
+    if (avg < 220) rating = '世界级 🏆';
+    else if (avg < 270) rating = '非常快 ⚡';
+    else if (avg < 320) rating = '良好 ✨';
+    else if (avg < 400) rating = '一般';
+    else rating = '可以多练练';
+
+    setStage('result', `
+      <div class="big">${avg} ms</div>
+      <div class="sub">5 轮平均反应时间 · <b>${rating}</b></div>
+      <div class="rounds">${chips}</div>
+      <div class="hint">本轮最佳 ${best}ms · 最差 ${worst}ms · 点击再来一组</div>
+    `);
+    status.textContent = `完成。点击中央重新开始。`;
+  }
+
+  function reset() {
+    roundIdx = 0;
+    times = [];
+    roundNumEl.textContent = 0;
+    state = 'idle';
+    setStage('idle', `
+      <div class="title">点击开始</div>
+      <div class="sub">屏幕变 <b style="color:#fca5a5">红色</b> 时不要点。<br/>变成 <b style="color:#86efac">绿色</b> 的瞬间，立刻点击。</div>
+      <div class="hint">连续 5 轮，最后给出平均反应时间</div>
+    `);
+    status.textContent = '准备好了就点中间开始';
+  }
+
+  stage.addEventListener('click', () => {
+    switch (state) {
+      case 'idle':    roundIdx = 0; times = []; startRound(); break;
+      case 'waiting': earlyClick(); break;
+      case 'go':      recordTime(Math.round(performance.now() - goStartedAt)); break;
+      case 'result':  startRound(); break;
+      case 'early':   startRound(); break;
+      case 'done':    reset(); break;
+    }
+  });
+
+  // Spacebar as alternative input
+  document.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') {
+      e.preventDefault();
+      stage.click();
+    }
+  });
+
+  resetBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    localStorage.removeItem(STORAGE_KEY);
+    renderBest();
+  });
+
+  renderBest();
+})();
+</script>
+</body>
+</html>
